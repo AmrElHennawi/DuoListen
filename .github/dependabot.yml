@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: weekly
     labels: ["dependencies"]
+    ignore:
+      # NAudio 3 changed its audio interfaces (Span-based Read); upgrade deliberately, not by bot.
+      - dependency-name: NAudio
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

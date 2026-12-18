@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <AssemblyTitle>DuoListen</AssemblyTitle>
+    <Product>DuoListen</Product>
+    <Description>Share your PC's audio to several Bluetooth headphones at once</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+  <!-- scrcpy (Apache-2.0, github.com/Genymobile/scrcpy) brings the phone's sound over USB. Kept as loose files. -->
+  <ItemGroup>
+    <None Include="..\..\vendor\scrcpy\**\*" Link="scrcpy\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+</Project>
+
+

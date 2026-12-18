@@ -1,0 +1,19 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+*.DotSettings.user
+TestResults/
+
+# Third-party binaries are downloaded and checksum-verified by eng/get-scrcpy.ps1
+vendor/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.swp

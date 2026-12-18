@@ -1,0 +1,552 @@
+<Window x:Class="DuoListen.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:DuoListen.ViewModels"
+        Title="DuoListen" Icon="app.ico" Width="1060" Height="740" MinWidth="900" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" UseLayoutRounding="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Big round start / stop button -->
+        <Style x:Key="PowerButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Width="140" Height="140" Background="Transparent">
+                            <Ellipse x:Name="Glow" Width="104" Height="104" Fill="{StaticResource AccentGradient}" Opacity="0">
+                                <Ellipse.Effect><BlurEffect Radius="44"/></Ellipse.Effect>
+                            </Ellipse>
+                            <Ellipse x:Name="Pulse" Width="112" Height="112" Stroke="{StaticResource AccentGradient}" StrokeThickness="2"
+                                     Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><ScaleTransform x:Name="PulseScale"/></Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="Face" Width="112" Height="112" Fill="{StaticResource Surface2Brush}"
+                                     Stroke="{StaticResource BorderStrongBrush}" StrokeThickness="1.5"/>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock x:Name="Glyph" Text="&#xE768;" Style="{StaticResource Icon}" FontSize="28" HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
+                                <TextBlock x:Name="Label" Text="Start" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" Foreground="{StaticResource TextBrush}"/>
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Stroke" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Glow" Property="Opacity" Value="0.3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter TargetName="Face" Property="Fill" Value="{StaticResource AccentGradient}"/>
+                                <Setter TargetName="Face" Property="Stroke" Value="Transparent"/>
+                                <Setter TargetName="Glow" Property="Opacity" Value="0.65"/>
+                                <Setter TargetName="Glyph" Property="Text" Value="&#xE71A;"/>
+                                <Setter TargetName="Glyph" Property="Foreground" Value="White"/>
+                                <Setter TargetName="Label" Property="Text" Value="Stop"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="White"/>
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard x:Name="PulseStoryboard">
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetName="PulseScale" Storyboard.TargetProperty="ScaleX" From="1" To="1.24" Duration="0:0:1.8"/>
+                                            <DoubleAnimation Storyboard.TargetName="PulseScale" Storyboard.TargetProperty="ScaleY" From="1" To="1.24" Duration="0:0:1.8"/>
+                                            <DoubleAnimation Storyboard.TargetName="Pulse" Storyboard.TargetProperty="Opacity" From="0.8" To="0" Duration="0:0:1.8"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <StopStoryboard BeginStoryboardName="PulseStoryboard"/>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Source dropdown item -->
+        <DataTemplate x:Key="SourceItem" DataType="{x:Type vm:SourceOption}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="Ic" Style="{StaticResource Icon}" Text="&#xE7F5;" FontSize="17" Foreground="{StaticResource Accent2Brush}" Margin="0,0,12,0"/>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding DisplayName}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Hint}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsBluetooth}" Value="True">
+                    <Setter TargetName="Ic" Property="Text" Value="&#xE7F6;"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Listener card -->
+        <DataTemplate x:Key="DeviceCard" DataType="{x:Type vm:DeviceViewModel}">
+            <Border x:Name="Card" Style="{StaticResource Card}" Padding="18" Margin="0,0,14,14">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="IconBg" Width="44" Height="44" CornerRadius="13" Background="{StaticResource Surface3Brush}">
+                            <TextBlock x:Name="DevIcon" Style="{StaticResource Icon}" Text="&#xE7F6;" FontSize="20" HorizontalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                            <TextBlock Text="{Binding EndpointName}" FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <CheckBox x:Name="Toggle" Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsEnabled}" AutomationProperties.Name="{Binding Name, StringFormat=Send audio to {0}}"
+                                  VerticalAlignment="Center" ToolTip="Send the audio to this device"/>
+                    </Grid>
+
+                    <WrapPanel Margin="0,14,0,0">
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,4">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{StaticResource FaintBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding StatusText}" FontSize="11.5" MaxWidth="230" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,4" Visibility="{Binding IsBluetooth, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE702;" FontSize="11" Foreground="{StaticResource Accent2Brush}" Margin="0,0,5,0"/>
+                                <TextBlock Text="Bluetooth" FontSize="11.5" Foreground="{StaticResource MutedBrush}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,4" Visibility="{Binding FormatText, Converter={StaticResource EmptyToCollapsed}}">
+                            <TextBlock Text="{Binding FormatText}" FontSize="11.5" Foreground="{StaticResource MutedBrush}"/>
+                        </Border>
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,4" Background="{StaticResource WarningSoftBrush}"
+                                Visibility="{Binding IsHandsFree, Converter={StaticResource BoolToVis}}"
+                                ToolTip="This is the hands-free (phone call) profile: mono and low quality. Use this device's 'Headphones' entry instead.">
+                            <TextBlock Text="Call quality" FontSize="11.5" Foreground="{StaticResource WarningBrush}"/>
+                        </Border>
+                    </WrapPanel>
+
+                    <StackPanel x:Name="Controls" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="22"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="52"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE767;" FontSize="14" Foreground="{StaticResource MutedBrush}" ToolTip="Volume for this listener"/>
+                            <Slider Grid.Column="1" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="150" Value="{Binding Volume}" Margin="8,0"
+                                    ToolTip="Volume for this listener (above 100% boosts quiet earbuds)"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Volume, StringFormat={}{0}%}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                       VerticalAlignment="Center" TextAlignment="Right"/>
+                        </Grid>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="22"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="52"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" FontSize="14" Foreground="{StaticResource MutedBrush}"
+                                       ToolTip="Sync delay: if this person hears things before the others, add a little delay"/>
+                            <Slider Grid.Column="1" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="800" TickFrequency="5" SmallChange="5" LargeChange="50"
+                                    Value="{Binding DelayMs}" Margin="8,0"
+                                    ToolTip="Sync delay: if this person hears things before the others, add a little delay"/>
+                            <TextBlock Grid.Column="2" Text="{Binding DelayMs, StringFormat={}{0} ms}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                       VerticalAlignment="Center" TextAlignment="Right"/>
+                        </Grid>
+                        <ProgressBar Style="{StaticResource Meter}" Value="{Binding Level, Mode=OneWay}" Margin="0,12,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button x:Name="TestBtn" Style="{StaticResource BaseButton}" Command="{Binding TestCommand}" ToolTip="Play a short chime on this device only, to check who's who">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8D6;" FontSize="13" Margin="0,0,7,0"/>
+                                <TextBlock Text="Test sound"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="ConnectBtn" Style="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE702;" FontSize="13" Foreground="White" Margin="0,0,7,0"/>
+                                <TextBlock Text="Connect"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="DisconnectBtn" Style="{StaticResource GhostButton}" Command="{Binding DisconnectCommand}" Margin="6,0,0,0"
+                                Visibility="{Binding IsBluetooth, Converter={StaticResource BoolToVis}}" Content="Disconnect"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsBluetooth}" Value="False">
+                    <Setter TargetName="DevIcon" Property="Text" Value="&#xE7F5;"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                    <Setter TargetName="Controls" Property="Opacity" Value="0.5"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Playing">
+                    <Setter TargetName="Card" Property="BorderBrush" Value="#807C5CFF"/>
+                    <Setter TargetName="IconBg" Property="Background" Value="{StaticResource AccentGradient}"/>
+                    <Setter TargetName="DevIcon" Property="Foreground" Value="White"/>
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Error">
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource ErrorBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Busy">
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource WarningBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsConnected}" Value="False">
+                    <Setter TargetName="Controls" Property="Opacity" Value="0.35"/>
+                    <Setter TargetName="Controls" Property="IsEnabled" Value="False"/>
+                    <Setter TargetName="DevIcon" Property="Foreground" Value="{StaticResource FaintBrush}"/>
+                    <Setter TargetName="TestBtn" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="DisconnectBtn" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="ConnectBtn" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <!-- A maximized borderless window overhangs the screen edge; pull content back in. -->
+                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                        <Setter Property="Margin" Value="7"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== Title bar ===== -->
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
+                <Border Width="30" Height="30" CornerRadius="9" Background="{StaticResource AccentGradient}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7F6;" FontSize="15" Foreground="White" HorizontalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="DuoListen" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold" Margin="11,0,0,1" VerticalAlignment="Center"/>
+                <TextBlock Text="One movie, everyone's headphones" Foreground="{StaticResource FaintBrush}" FontSize="12.5" Margin="12,1,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Minimize"/>
+                <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Maximize_Click" ToolTip="Maximize"/>
+                <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Close"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== Content ===== -->
+        <Grid Grid.Row="1" Margin="22,6,8,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: start + source -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Style="{StaticResource OverlayScroll}">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}" Padding="0">
+                        <Grid>
+                            <Border CornerRadius="16" Background="{StaticResource HeroGlow}"/>
+                            <StackPanel Margin="20,14,20,20">
+                                <Button Style="{StaticResource PowerButton}" Command="{Binding StartStopCommand}" HorizontalAlignment="Center" AutomationProperties.Name="Start or stop sharing"/>
+                                <TextBlock Text="{Binding HeroTitle}" Style="{StaticResource H1}" HorizontalAlignment="Center" Margin="0,4,0,4"/>
+                                <TextBlock Text="{Binding HeroSubtitle}" Style="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="AUDIO SOURCE" Style="{StaticResource Overline}"/>
+                            <TextBlock Text="Where Windows plays the movie. DuoListen copies that sound to every listener."
+                                       Style="{StaticResource Muted}" Margin="0,4,0,12"/>
+                            <ComboBox Style="{StaticResource ModernCombo}" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                                      ItemTemplate="{StaticResource SourceItem}"/>
+                            <ProgressBar Style="{StaticResource Meter}" Value="{Binding SourceLevel, Mode=OneWay}" Margin="3,12,3,0" Height="4"
+                                         ToolTip="What's being captured right now"/>
+
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MuteSource}" Margin="0,18,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Keep the source silent" FontSize="13"/>
+                                    <TextBlock Text="Turns its volume to 0 while sharing, so only the headphones hear the movie" Style="{StaticResource Muted}" FontSize="11.5"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MakeSourceDefault}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Route every app through it" FontSize="13"/>
+                                    <TextBlock Text="Makes it the Windows default and keeps it that way while sharing" Style="{StaticResource Muted}" FontSize="11.5"/>
+                                </StackPanel>
+                            </CheckBox>
+
+                            <Border CornerRadius="10" Background="{StaticResource WarningSoftBrush}" Padding="12,10" Margin="0,16,0,0"
+                                    Visibility="{Binding SelectedSource.IsBluetooth, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                <TextBlock Style="{StaticResource Muted}" Foreground="{StaticResource WarningBrush}" FontSize="12"
+                                           Text="Your source is a Bluetooth headset, so whoever wears it hears the sound slightly earlier than everyone else. For perfect sync, choose your PC speakers as the source."/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Phone as source -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding PhoneSupported, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="PLAY FROM YOUR PHONE" Style="{StaticResource Overline}"/>
+                            <TextBlock Text="Use this PC as your phone's speaker. Whatever the phone plays goes to everyone's headphones."
+                                       Style="{StaticResource Muted}" Margin="0,4,0,12"/>
+
+                            <!-- Over a USB cable (best: keeps Bluetooth free for the earbuds) -->
+                            <Border x:Name="UsbRow" CornerRadius="11" Background="{StaticResource Surface2Brush}" BorderThickness="1" Padding="12,10" Margin="0,0,0,8"
+                                    Visibility="{Binding UsbAvailable, Converter={StaticResource BoolToVis}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding UsbIsOn}" Value="True">
+                                                <Setter Property="BorderBrush" Value="#807C5CFF"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE88E;" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Top">
+                                        <TextBlock.Foreground>
+                                            <SolidColorBrush Color="#8D96AA"/>
+                                        </TextBlock.Foreground>
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                        <WrapPanel>
+                                            <TextBlock Text="Phone over USB cable" FontSize="13" Margin="0,0,8,2"/>
+                                            <Border Background="#2234D399" CornerRadius="6" Padding="6,1" Margin="0,0,0,2" VerticalAlignment="Center">
+                                                <TextBlock Text="Steadiest" FontSize="10.5" Foreground="{StaticResource SuccessBrush}"/>
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding UsbStatusText}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding UsbState}" Value="Playing">
+                                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding UsbState}" Value="Error">
+                                                            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock FontSize="10.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                   Text="{Binding UsbHint}" Visibility="{Binding UsbHint, Converter={StaticResource EmptyToCollapsed}}"/>
+                                        <ProgressBar Style="{StaticResource Meter}" Value="{Binding UsbLevel, Mode=OneWay}" Margin="0,7,0,0"
+                                                     Visibility="{Binding UsbIsPlaying, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Command="{Binding UsbToggleCommand}" Padding="12,6" VerticalAlignment="Top">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                                <Setter Property="Content" Value="Start"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding UsbIsOn}" Value="True">
+                                                        <Setter Property="Content" Value="Stop"/>
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="OR OVER BLUETOOTH" Style="{StaticResource Overline}" Margin="0,10,0,8"
+                                       Visibility="{Binding BluetoothPhoneSupported, Converter={StaticResource BoolToVis}}"/>
+                            <ItemsControl ItemsSource="{Binding Phones}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PhoneViewModel}">
+                                        <Border x:Name="Row" CornerRadius="11" Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource BorderBrush}"
+                                                BorderThickness="1" Padding="12,10" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="Ic" Style="{StaticResource Icon}" Text="&#xE8EA;" FontSize="18" Foreground="{StaticResource MutedBrush}" Margin="0,0,12,0"/>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="PhoneStatus" Text="{Binding StatusText}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                                                    <ProgressBar x:Name="PhoneMeter" Style="{StaticResource Meter}" Value="{Binding Level, Mode=OneWay}" Margin="0,7,0,0" Visibility="Collapsed"/>
+                                                </StackPanel>
+                                                <Button x:Name="ConnectBtn" Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="Connect" Padding="12,6"
+                                                        Command="{Binding ConnectCommand}"/>
+                                                <Button x:Name="DisconnectBtn" Grid.Column="2" Style="{StaticResource GhostButton}" Content="Disconnect" Padding="10,6"
+                                                        Command="{Binding DisconnectCommand}" Visibility="Collapsed"/>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                <Setter TargetName="ConnectBtn" Property="Visibility" Value="Collapsed"/>
+                                                <Setter TargetName="DisconnectBtn" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="Ic" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                                <Setter TargetName="Row" Property="BorderBrush" Value="#807C5CFF"/>
+                                                <Setter TargetName="PhoneMeter" Property="Visibility" Value="Visible"/>
+                                                <Setter TargetName="PhoneStatus" Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                            </DataTrigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsConnected}" Value="True"/>
+                                                    <Condition Binding="{Binding HasSound}" Value="True"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter TargetName="PhoneStatus" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                            </MultiDataTrigger>
+                                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                <Setter TargetName="ConnectBtn" Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Visibility="{Binding HasPhones, Converter={StaticResource InverseBoolToVis}}">
+                                <TextBlock Style="{StaticResource Muted}" FontSize="12"
+                                           Text="No phone is paired with this PC yet. Pair your phone in Bluetooth settings and it shows up here."/>
+                                <Button Style="{StaticResource BaseButton}" Command="{Binding OpenBluetoothSettingsCommand}" HorizontalAlignment="Left" Margin="0,10,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8EA;" FontSize="13" Margin="0,0,7,0"/>
+                                        <TextBlock Text="Pair a phone"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Right: listeners -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Margin="0,0,14,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Listeners" Style="{StaticResource H1}" FontSize="20"/>
+                            <Border Style="{StaticResource Chip}" Background="{StaticResource AccentSoftBrush}" Margin="10,3,0,0" VerticalAlignment="Center">
+                                <TextBlock FontSize="11.5" Foreground="#C4B5FD">
+                                    <Run Text="{Binding ActiveCount, Mode=OneWay}"/> listening
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Every headset that's switched on hears the source." Style="{StaticResource Muted}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowHandsFree}" Margin="0,0,14,0"
+                                  ToolTip="Show the low-quality hands-free (call) outputs of headsets too">
+                            <TextBlock Text="Call outputs" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                        </CheckBox>
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding RefreshCommand}" ToolTip="Refresh devices" Padding="9,7">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" FontSize="14" Foreground="{StaticResource MutedBrush}"/>
+                        </Button>
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding OpenBluetoothSettingsCommand}" Margin="6,0,0,0"
+                                ToolTip="Opens Windows Bluetooth settings to pair new earbuds or headphones">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="12" Foreground="White" Margin="0,0,7,0"/>
+                                <TextBlock Text="Pair new device"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer x:Name="ListScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Style="{StaticResource OverlayScroll}">
+                    <ItemsControl ItemsSource="{Binding Devices}" ItemTemplate="{StaticResource DeviceCard}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid VerticalAlignment="Top"
+                                             Columns="{Binding ActualWidth, ElementName=ListScroller, Converter={StaticResource WidthToColumns}}"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Empty state -->
+                <Border Grid.Row="1" Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,0,14,0" Padding="36"
+                        Visibility="{Binding HasDevices, Converter={StaticResource InverseBoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                        <Border Width="68" Height="68" CornerRadius="34" Background="{StaticResource AccentSoftBrush}" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE702;" FontSize="28" Foreground="#C4B5FD" HorizontalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="No headphones yet" Style="{StaticResource H1}" FontSize="18" HorizontalAlignment="Center" Margin="0,16,0,6"/>
+                        <TextBlock Style="{StaticResource Muted}" TextAlignment="Center"
+                                   Text="Turn on your earbuds or headphones and pair them in Windows Bluetooth settings. Pair as many as you like; each one shows up here automatically."/>
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding OpenBluetoothSettingsCommand}" HorizontalAlignment="Center" Margin="0,18,0,0" Padding="16,9">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE702;" FontSize="13" Foreground="White" Margin="0,0,8,0"/>
+                                <TextBlock Text="Open Bluetooth settings"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- How it works -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Background="{StaticResource InfoSoftBrush}" Padding="18,14" Margin="0,14,14,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="HOW IT WORKS" Style="{StaticResource Overline}" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                        <UniformGrid Grid.Column="1" Rows="1">
+                            <UniformGrid.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="Margin" Value="0,0,14,0"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </UniformGrid.Resources>
+                            <TextBlock><Run Foreground="{StaticResource Accent2Brush}" FontWeight="SemiBold">1&#160;&#160;</Run>Connect everyone's earbuds</TextBlock>
+                            <TextBlock><Run Foreground="{StaticResource Accent2Brush}" FontWeight="SemiBold">2&#160;&#160;</Run>Switch them on and press Start</TextBlock>
+                            <TextBlock><Run Foreground="{StaticResource Accent2Brush}" FontWeight="SemiBold">3&#160;&#160;</Run>Play a movie, YouTube, anything</TextBlock>
+                            <TextBlock><Run Foreground="{StaticResource Accent2Brush}" FontWeight="SemiBold">4&#160;&#160;</Run>Out of sync? Nudge the clock slider</TextBlock>
+                        </UniformGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ===== Status bar ===== -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="22,9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" FontSize="13" Foreground="{StaticResource Accent2Brush}" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="12.5" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" ToolTip="{Binding StatusText}"/>
+                <Button Grid.Column="2" Style="{StaticResource GhostButton}" Command="{Binding OpenSoundSettingsCommand}" Padding="8,3" Content="Windows sound settings"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

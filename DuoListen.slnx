@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DuoListen.Setup/DuoListen.Setup.csproj" />
+    <Project Path="src/DuoListen/DuoListen.csproj" />
+  </Folder>
+</Solution>

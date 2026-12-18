@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>DuoListen-Setup</AssemblyName>
+    <RootNamespace>DuoListenSetup</RootNamespace>
+    <ApplicationIcon>..\DuoListen\app.ico</ApplicationIcon>
+    <Product>DuoListen Setup</Product>
+    <Description>Installs DuoListen</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The app being installed (every file of DuoListen\publish): build DuoListen with `dotnet publish` first. -->
+    <EmbeddedResource Include="..\DuoListen\publish\**\*" Exclude="..\DuoListen\publish\**\*.pdb"
+                      LogicalName="payload/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="..\DuoListen\app.ico" Link="app.ico" />
+  </ItemGroup>
+
+</Project>

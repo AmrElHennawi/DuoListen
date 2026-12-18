@@ -1,0 +1,17 @@
+<Application x:Class="DuoListen.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DuoListen"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+            <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis"/>
+            <local:EmptyToCollapsedConverter x:Key="EmptyToCollapsed"/>
+            <local:WidthToColumnsConverter x:Key="WidthToColumns"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

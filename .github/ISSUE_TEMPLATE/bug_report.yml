@@ -1,0 +1,64 @@
+name: 🐞 Bug report
+description: Something doesn't work the way it should
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem! Please check the [FAQ](https://github.com/AmrElHennawi/DuoListen#faq) and [existing issues](https://github.com/AmrElHennawi/DuoListen/issues) first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Tell us what you did, what you expected, and what happened instead.
+      placeholder: I pressed Start with two earbuds on, but only one of them played sound…
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect …
+        2. Press …
+        3. See …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DuoListen version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R, type `winver`, press Enter.
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Headphones and Bluetooth adapter
+      description: Which headphones were involved, and which Bluetooth adapter does the PC use (Device Manager → Bluetooth)?
+      placeholder: |
+        - Headphones: HUAWEI FreeBuds SE 2, HONOR CHOICE Earbuds X5
+        - Adapter: Realtek Bluetooth (built in)
+  - type: dropdown
+    id: source
+    attributes:
+      label: Audio source
+      options:
+        - PC speakers (default)
+        - A Bluetooth headset as the source
+        - Phone over USB cable
+        - Phone over Bluetooth
+        - Other
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: A screenshot of the DuoListen window helps a lot.

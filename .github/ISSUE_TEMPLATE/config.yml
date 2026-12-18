@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Documentation and FAQ
+    url: https://amrelhennawi.github.io/DuoListen/
+    about: Setup help, tips for smooth sound, and answers to common questions.
+  - name: 🔒 Report a security problem
+    url: https://github.com/AmrElHennawi/DuoListen/security/advisories/new
+    about: Please report security issues privately, not as public issues.

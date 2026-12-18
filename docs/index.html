@@ -99,11 +99,14 @@
     .hero::before { content: ""; position: absolute; inset: -40% -10% auto; height: 720px; background: radial-gradient(closest-side, rgba(124,92,255,.32), transparent 70%), radial-gradient(closest-side at 70% 60%, rgba(34,211,238,.18), transparent 70%); z-index: -1; }
     .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 14px; background: rgba(21,25,34,.6); }
     .pill b { color: var(--green); font-weight: 600; }
+    .pill { white-space: nowrap; max-width: 100%; }
+    .show-sm { display: none; }
+    @media (max-width: 520px) { .hide-sm { display: none; } .show-sm { display: inline; } .pill { font-size: 13px; } }
     h1 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: clamp(40px, 6.5vw, 72px); line-height: 1.05; letter-spacing: -.02em; margin: 22px 0 18px; font-weight: 700; }
     .lead { max-width: 640px; margin: 0 auto; color: var(--muted); font-size: clamp(17px, 2vw, 20px); }
     .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 36px 0 14px; }
     .fine { color: var(--faint); font-size: 14px; }
-    .shot { margin: 56px auto 0; max-width: 1000px; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 40px 120px -30px rgba(124,92,255,.55), 0 0 0 1px rgba(255,255,255,.02); }
+    .shot { margin: 56px auto 0; width: 100%; max-width: 1000px; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 40px 120px -30px rgba(124,92,255,.55), 0 0 0 1px rgba(255,255,255,.02); }
 
     /* Sections */
     section { padding: 96px 0; }
@@ -178,6 +181,8 @@
     footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
     footer a { color: var(--muted); } footer a:hover { color: var(--text); }
     footer .grow { flex: 1; }
+    footer .links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+    @media (max-width: 700px) { footer .wrap { flex-direction: column; align-items: flex-start; } }
   </style>
 </head>
 <body>
@@ -201,7 +206,7 @@
 <main>
   <section class="hero">
     <div class="wrap">
-      <span class="pill"><b>●</b> Free for personal use · Windows 10 &amp; 11 · <span id="version">v1.0.1</span></span>
+      <span class="pill"><b>●</b> <span class="hide-sm">Free for personal use</span><span class="show-sm">Free</span> · Windows 10 &amp; 11 · <span id="version">v1.0.1</span></span>
       <h1>One movie.<br><span class="grad-text">Everyone's headphones.</span></h1>
       <p class="lead">DuoListen is a free Windows app that plays your PC's sound on <strong>two or more Bluetooth headphones at the same time</strong>, so you can watch a movie together, each with your own earbuds, without waking the house.</p>
       <div class="cta">
@@ -276,9 +281,9 @@
         <h2>Phone movie, PC headphones</h2>
         <p class="sub">A laptop's single Bluetooth radio struggles to carry a phone <em>and</em> two pairs of earbuds. Plug the phone in instead: the sound travels over the cable, and Bluetooth stays free for the headphones.</p>
         <ul class="checks">
-          <li>Turn on USB debugging on the phone once (in Developer options).</li>
-          <li>Plug in the cable and press Start on <em>Phone over USB cable</em>.</li>
-          <li>Play anything on the phone. Everyone hears it. Needs Android 11+.</li>
+          <li><span>Turn on USB debugging on the phone once (in Developer options).</span></li>
+          <li><span>Plug in the cable and press Start on <em>Phone over USB cable</em>.</span></li>
+          <li><span>Play anything on the phone. Everyone hears it. Needs Android 11+.</span></li>
         </ul>
       </div>
       <div class="usb" role="img" aria-label="DuoListen's Phone over USB cable row, sharing from a phone with a live sound meter">
@@ -333,10 +338,12 @@
   <div class="wrap">
     <span class="brand" style="font-size:15px"><img src="assets/logo.svg" alt="" style="width:22px;height:22px">DuoListen</span>
     <span class="grow">DuoListen: play audio on multiple Bluetooth headphones on Windows 10 and 11. Made for movie nights. Free for noncommercial use under the <a href="https://github.com/AmrElHennawi/DuoListen/blob/main/LICENSE.md">PolyForm Noncommercial License</a>.</span>
-    <a href="https://github.com/AmrElHennawi/DuoListen">GitHub</a>
-    <a href="https://github.com/AmrElHennawi/DuoListen/releases">Releases</a>
-    <a href="https://github.com/AmrElHennawi/DuoListen/issues">Issues</a>
-    <a href="https://github.com/AmrElHennawi/DuoListen/blob/main/docs/ARCHITECTURE.md">Architecture</a>
+    <nav class="links" aria-label="Project links">
+      <a href="https://github.com/AmrElHennawi/DuoListen">GitHub</a>
+      <a href="https://github.com/AmrElHennawi/DuoListen/releases">Releases</a>
+      <a href="https://github.com/AmrElHennawi/DuoListen/issues">Issues</a>
+      <a href="https://github.com/AmrElHennawi/DuoListen/blob/main/docs/ARCHITECTURE.md">Architecture</a>
+    </nav>
   </div>
 </footer>
 

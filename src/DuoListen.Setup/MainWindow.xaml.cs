@@ -23,6 +23,10 @@ public partial class MainWindow : Window
             UninstallButton.Visibility = Visibility.Visible;
             Subtitle.Text = "Already installed · this will update it to version " + Installer.Version;
         }
+        else
+        {
+            Subtitle.Text = "One movie, everyone's headphones · version " + Installer.Version;
+        }
         // DuoListen ships with its own .NET runtime, so nothing else needs to be installed.
     }
 

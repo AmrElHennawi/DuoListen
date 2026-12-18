@@ -11,7 +11,9 @@ public sealed record InstallOptions(string Directory, bool DesktopShortcut, bool
 public static class Installer
 {
     public const string AppName = "DuoListen";
-    public const string Version = "1.0.0";
+    /// <summary>The version being installed, from &lt;Version&gt; in Directory.Build.props.</summary>
+    public static readonly string Version =
+        typeof(Installer).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.0";
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DuoListen";
 
     public static string DefaultDirectory => Path.Combine(

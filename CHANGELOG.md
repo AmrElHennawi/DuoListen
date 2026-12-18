@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
+### Changed
+- Updated NAudio from 2.2.1 to 2.4.0 (tested with two pairs of Bluetooth earbuds and the USB phone source).
+- The installer now takes its version number from the build, so it always matches the app.
+
+### Fixed
+- The app screenshot on the website no longer looks squeezed on narrow screens.
+
 ## [1.0.0] - 2026-12-18
 
 First public release.
@@ -22,5 +31,6 @@ First public release.
 - One-file installer with the .NET runtime built in: per-user install, Start menu and desktop shortcuts,
   Installed apps entry and uninstaller.
 
-[Unreleased]: https://github.com/AmrElHennawi/DuoListen/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/AmrElHennawi/DuoListen/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/AmrElHennawi/DuoListen/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/AmrElHennawi/DuoListen/releases/tag/v1.0.0

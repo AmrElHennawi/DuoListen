@@ -1,7 +1,7 @@
 <Project>
   <!-- Shared by every project in the repository. -->
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Amr El-Hennawi</Authors>
     <Company>DuoListen</Company>
     <Copyright>Copyright (c) 2026 Amr El-Hennawi</Copyright>

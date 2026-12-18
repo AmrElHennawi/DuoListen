@@ -24,7 +24,7 @@ so you can watch a movie together, each with your own earbuds, without waking th
 
 <br>
 
-<img src="docs/assets/screenshot.png" alt="DuoListen main window: an audio source on the left and a card for each pair of headphones on the right" width="880">
+<img src="docs/assets/demo.gif" alt="DuoListen demo: pressing Start shares the PC's sound to two pairs of Bluetooth earbuds, and their level meters move with the music" width="880">
 
 </div>
 

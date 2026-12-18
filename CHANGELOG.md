@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- MSIX package for the Microsoft Store (`eng/build-msix.ps1`), about half the size of the installer.
+- Privacy policy page on the website.
+
 ## [1.0.1] - 2026-12-18
 
 ### Changed

@@ -32,6 +32,7 @@ dotnet run --project src/DuoListen
 ```
 
 Build the full installer with `./build.ps1`; the result is `artifacts/DuoListen-Setup.exe`.
+Build the Microsoft Store package with `./eng/build-msix.ps1` (add `-Sign` for a self-signed test package).
 
 Keep the clone at a short path such as `C:\src\DuoListen`: the .NET launcher fails when an exe's full path
 is longer than 260 characters.

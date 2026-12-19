@@ -46,6 +46,7 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "author": { "@type": "Person", "name": "Amr El-Hennawi", "url": "https://github.com/AmrElHennawi" },
     "codeRepository": "https://github.com/AmrElHennawi/DuoListen",
+    "sameAs": ["https://apps.microsoft.com/detail/9P7L1DRQVP1S", "https://github.com/AmrElHennawi/DuoListen"],
     "featureList": [
       "Play audio on multiple Bluetooth headphones at once",
       "Separate volume and sync delay for each listener",
@@ -93,6 +94,9 @@
     .btn-ghost { border: 1px solid var(--border); color: var(--text); }
     .btn-ghost:hover { background: var(--surface); border-color: #364055; }
     .btn svg { width: 20px; height: 20px; }
+    .store-badge { display: inline-flex; border-radius: 8px; transition: transform .15s; }
+    .store-badge:hover { transform: translateY(-2px); }
+    .store-badge img { height: 50px; width: auto; }
 
     /* Hero */
     .hero { position: relative; padding: 96px 0 40px; text-align: center; overflow: hidden; }
@@ -214,6 +218,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
           Download for Windows
         </a>
+        <a class="store-badge" href="https://apps.microsoft.com/detail/9P7L1DRQVP1S?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="161" height="44" alt="Get it from Microsoft"></a>
         <a class="btn btn-ghost" href="https://github.com/AmrElHennawi/DuoListen">View the source</a>
       </div>
       <p class="fine">One file, everything included · No admin rights · No account · No tracking</p>
@@ -327,6 +332,7 @@
         <p class="sub" style="margin:0 auto 30px">Free download for Windows 10 and 11. Everything is in one file.</p>
         <div class="cta" style="margin:0">
           <a class="btn btn-primary" href="https://github.com/AmrElHennawi/DuoListen/releases/latest/download/DuoListen-Setup.exe">Download DuoListen</a>
+          <a class="store-badge" href="https://apps.microsoft.com/detail/9P7L1DRQVP1S?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="161" height="44" alt="Get it from Microsoft"></a>
           <a class="btn btn-ghost" href="https://github.com/AmrElHennawi/DuoListen/blob/main/CONTRIBUTING.md">Contribute</a>
         </div>
       </div>

@@ -22,6 +22,8 @@ so you can watch a movie together, each with your own earbuds, without waking th
 [Report a bug](https://github.com/AmrElHennawi/DuoListen/issues/new?template=bug_report.yml) ·
 [Request a feature](https://github.com/AmrElHennawi/DuoListen/issues/new?template=feature_request.yml)
 
+<a href="https://apps.microsoft.com/detail/9P7L1DRQVP1S?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get DuoListen from the Microsoft Store" width="200"></a>
+
 <br>
 
 <img src="docs/assets/demo.gif" alt="DuoListen demo: pressing Start shares the PC's sound to two pairs of Bluetooth earbuds, and their level meters move with the music" width="880">
@@ -83,8 +85,9 @@ headphones you switch on. No drivers, no virtual audio cables, no account.
 
 ## Quick start
 
-1. **[Download `DuoListen-Setup.exe`](https://github.com/AmrElHennawi/DuoListen/releases/latest/download/DuoListen-Setup.exe)** and run it.
-   If Windows shows *"Windows protected your PC"*, click **More info → Run anyway** (the installer isn't code-signed yet).
+1. **[Get DuoListen from the Microsoft Store](https://apps.microsoft.com/detail/9P7L1DRQVP1S?mode=direct)** (installs in one click and updates itself),
+   or **[download `DuoListen-Setup.exe`](https://github.com/AmrElHennawi/DuoListen/releases/latest/download/DuoListen-Setup.exe)** and run it.
+   If the setup shows *"Windows protected your PC"*, click **More info → Run anyway** (the installer isn't code-signed yet).
 2. **Pair** everyone's earbuds with the PC once (*Settings → Bluetooth & devices → Add device*, or **Pair new device** in the app).
 3. In DuoListen, keep **Audio source = Speakers** and **Keep the source silent** on.
 4. Switch on everyone's headphones and press **Start**.

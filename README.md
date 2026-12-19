@@ -22,7 +22,7 @@ so you can watch a movie together, each with your own earbuds, without waking th
 [Report a bug](https://github.com/AmrElHennawi/DuoListen/issues/new?template=bug_report.yml) ·
 [Request a feature](https://github.com/AmrElHennawi/DuoListen/issues/new?template=feature_request.yml)
 
-<a href="https://apps.microsoft.com/detail/9P7L1DRQVP1S?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get DuoListen from the Microsoft Store" width="200"></a>
+<a href="https://apps.microsoft.com/detail/9P7L1DRQVP1S?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download DuoListen from the Microsoft Store" width="200"></a>
 
 <br>
 
